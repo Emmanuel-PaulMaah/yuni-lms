@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  CUSTOMER
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String?
+  image        String?
+  role         UserRole         @default(CUSTOMER)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  courses      Course[]         @relation("InstructorCourses")
+  enrollments  Enrollment[]
+  progress     LessonProgress[]
+  payments     Payment[]
+}
+
+model Course {
+  id            String        @id @default(cuid())
+  title         String
+  slug          String        @unique
+  description   String?
+  thumbnailUrl  String?
+  priceInCents  Int
+  status        CourseStatus  @default(DRAFT)
+  creatorId     String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  creator       User          @relation("InstructorCourses", fields: [creatorId], references: [id], onDelete: Cascade)
+  sections      Section[]
+  enrollments   Enrollment[]
+  payments      Payment[]
+}
+
+model Section {
+  id         String    @id @default(cuid())
+  title      String
+  position   Int
+  courseId   String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons    Lesson[]
+
+  @@unique([courseId, position])
+}
+
+model Lesson {
+  id           String           @id @default(cuid())
+  title        String
+  slug         String
+  position     Int
+  sectionId    String
+  videoUrl     String?
+  assetKey     String?
+  durationSec  Int?
+  isPreview    Boolean          @default(false)
+  contentJson  Json?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  section      Section          @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  progress     LessonProgress[]
+
+  @@unique([sectionId, slug])
+  @@unique([sectionId, position])
+}
+
+model Enrollment {
+  id         String    @id @default(cuid())
+  userId     String
+  courseId   String
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model LessonProgress {
+  id           String    @id @default(cuid())
+  userId       String
+  lessonId     String
+  completed    Boolean   @default(false)
+  completedAt  DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson       Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  userId            String
+  courseId          String
+  stripeSessionId   String         @unique
+  stripePaymentId   String?        @unique
+  amountInCents     Int
+  status            PaymentStatus
+  createdAt         DateTime       @default(now())
+
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course            Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}

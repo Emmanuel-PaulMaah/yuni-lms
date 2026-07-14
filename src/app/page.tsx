@@ -1,4 +1,7 @@
 import { DebugPanel } from "@/components/shared/debug-panel";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-white">
@@ -17,20 +20,23 @@ export default function HomePage() {
         </p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href="/courses"
-            className="rounded-xl bg-white px-5 py-3 text-sm font-medium text-black transition hover:opacity-90"
-          >
-            Browse courses
-          </a>
+          <Button asChild size="lg">
+            <a href="/courses">Browse courses</a>
+          </Button>
 
-          <a
-            href="/admin"
-            className="rounded-xl border border-zinc-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-zinc-900"
-          >
-            Admin dashboard
-          </a>
+          <Button asChild variant="outline" size="lg">
+            <a href="/admin">Admin dashboard</a>
+          </Button>
         </div>
+
+        <Card className="mt-10 max-w-xl border-zinc-800 bg-zinc-900/60">
+          <CardContent className="p-6 text-left">
+            <p className="text-sm text-zinc-400">Status</p>
+            <p className="mt-2 text-lg font-medium">
+              Core UI system initialized.
+            </p>
+          </CardContent>
+        </Card>
 
         <DebugPanel
           title="Yuni Build Notes"
